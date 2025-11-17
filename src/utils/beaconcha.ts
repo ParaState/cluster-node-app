@@ -1,4 +1,4 @@
-import { config } from '@/config';
+import { CONFIG } from '@/global-config';
 
 export const NETWORKS = {
   MAINNET: 1,
@@ -14,7 +14,7 @@ export const NETWORKS = {
  * @param networkId
  */
 export const getBaseBeaconchaUrl = () => {
-  switch (config.networkId) {
+  switch (CONFIG.networkId) {
     case NETWORKS.GOERLI:
       return 'https://prater.beaconcha.in';
     case NETWORKS.MAINNET:
@@ -31,7 +31,7 @@ export const getBaseBeaconchaUrl = () => {
 };
 
 export const getEtherScanUrl = () => {
-  switch (config.networkId) {
+  switch (CONFIG.networkId) {
     case NETWORKS.GOERLI:
       return 'https://goerli.etherscan.io';
     case NETWORKS.MAINNET:

@@ -1,4 +1,7 @@
-export * from './types';
+export * from './drawer';
+
 export * from './context';
 
-export { default as SettingsDrawer } from './drawer';
+export * from './settings-config';
+
+export type * from './types';

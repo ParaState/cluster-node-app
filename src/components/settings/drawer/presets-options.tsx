@@ -1,50 +1,57 @@
+import type { BoxProps } from '@mui/material/Box';
+import type { SettingsState } from '../types';
+
 import Box from '@mui/material/Box';
-import { alpha } from '@mui/material/styles';
-import ButtonBase from '@mui/material/ButtonBase';
+import { alpha as hexAlpha } from '@mui/material/styles';
 
-import { presetOptions } from '@/theme/options/presets';
+import { OptionButton } from './styles';
 
-type PresetsOptionsProps = {
-  value: string;
-  onChange: (newValue: string) => void;
+// ----------------------------------------------------------------------
+
+export type PresetsOptionsProps = BoxProps & {
+  icon: React.ReactNode;
+  value: SettingsState['primaryColor'];
+  options: { name: SettingsState['primaryColor']; value: string }[];
+  onChangeOption: (newOption: SettingsState['primaryColor']) => void;
 };
 
-export default function PresetsOptions({ value, onChange }: PresetsOptionsProps) {
+export function PresetsOptions({
+  sx,
+  icon,
+  value,
+  options,
+  onChangeOption,
+  ...other
+}: PresetsOptionsProps) {
   return (
-    <Box columnGap={2} rowGap={1.5} display="grid" gridTemplateColumns="repeat(3, 1fr)">
-      {presetOptions.map((option) => {
+    <Box
+      sx={[
+        {
+          gap: 1.5,
+          display: 'grid',
+          gridTemplateColumns: 'repeat(3, 1fr)',
+        },
+        ...(Array.isArray(sx) ? sx : [sx]),
+      ]}
+      {...other}
+    >
+      {options.map((option) => {
         const selected = value === option.name;
 
         return (
-          <ButtonBase
+          <OptionButton
             key={option.name}
-            onClick={() => onChange(option.name)}
+            onClick={() => onChangeOption(option.name)}
             sx={{
-              height: 56,
-              borderRadius: 1,
-              border: (theme) => `solid 1px ${alpha(theme.palette.grey[500], 0.08)}`,
+              height: 64,
+              color: option.value,
               ...(selected && {
-                borderColor: 'transparent',
-                bgcolor: alpha(option.value, 0.08),
+                bgcolor: hexAlpha(option.value, 0.08),
               }),
             }}
           >
-            <Box
-              sx={{
-                width: 12,
-                height: 12,
-                borderRadius: '50%',
-                bgcolor: option.value,
-                transition: (theme) =>
-                  theme.transitions.create(['transform'], {
-                    duration: theme.transitions.duration.shorter,
-                  }),
-                ...(selected && {
-                  transform: 'scale(2)',
-                }),
-              }}
-            />
-          </ButtonBase>
+            {icon}
+          </OptionButton>
         );
       })}
     </Box>

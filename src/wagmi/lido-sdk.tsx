@@ -1,3 +1,4 @@
+'use client';
 import invariant from 'tiny-invariant';
 import { LidoSDKCsm } from '@lidofinance/lido-csm-sdk';
 import { useMemo, useEffect, useContext, createContext } from 'react';
@@ -6,7 +7,7 @@ import { LidoSDKWrap, LidoSDKStake } from '@lidofinance/lido-ethereum-sdk';
 import { LidoSDKstETH, LidoSDKwstETH } from '@lidofinance/lido-ethereum-sdk/erc20';
 import { useConfig, useAccount, useSwitchChain, usePublicClient, useWalletClient } from 'wagmi';
 
-import { config } from '@/config';
+import { CONFIG } from '@/global-config';
 
 type LidoSDKContextValue = {
   chainId: CHAINS;
@@ -18,7 +19,7 @@ type LidoSDKContextValue = {
   csm: LidoSDKCsm;
 };
 
-const chainId = config.networkId;
+const chainId = CONFIG.networkId;
 
 const LidoSDKContext = createContext<LidoSDKContextValue | null>(null);
 LidoSDKContext.displayName = 'LidoSDKContext';
@@ -46,7 +47,7 @@ export const LidoSDKProvider = ({ children }: React.PropsWithChildren) => {
         // protecs from side effect double run
         if (!wagmiConfig.state.current) {
           switchChain({
-            chainId: config.networkId,
+            chainId: CONFIG.networkId,
           });
         }
       };

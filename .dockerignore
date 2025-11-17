@@ -1,11 +1,13 @@
-**/node_modules
-**/package-lock.json
-**/yarn.lock
+.next
+.vercel
+.vscode
 
+Dockerfile
+.dockerignore
 node_modules
+npm-debug.log
+README.md
 .git
-.gitignore
-*.md
-dist
 
-.env
+.DS_Store
+*/.DS_Store

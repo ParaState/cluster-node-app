@@ -1,42 +1,35 @@
-import isEqual from 'lodash/isEqual';
+'use client';
+
+import type { SettingsState, SettingsProviderProps } from '../types';
+
+import { isEqual } from 'es-toolkit';
+import { getCookie, getStorage } from 'minimal-shared/utils';
 import { useMemo, useState, useEffect, useCallback } from 'react';
+import { useCookies, useLocalStorage } from 'minimal-shared/hooks';
 
-import { useLocalStorage } from '@/hooks/use-local-storage';
-
-import { localStorageGetItem } from '@/utils/storage-available';
-
-import { SettingsValueProps } from '../types';
 import { SettingsContext } from './settings-context';
+import { SETTINGS_STORAGE_KEY } from '../settings-config';
 
-const STORAGE_KEY = 'settings';
+// ----------------------------------------------------------------------
 
-type SettingsProviderProps = {
-  children: React.ReactNode;
-  defaultSettings: SettingsValueProps;
-};
+export function SettingsProvider({
+  children,
+  cookieSettings,
+  defaultSettings,
+  storageKey = SETTINGS_STORAGE_KEY,
+}: SettingsProviderProps) {
+  const isCookieEnabled = !!cookieSettings;
+  const useStorage = isCookieEnabled ? useCookies : useLocalStorage;
+  const initialSettings = isCookieEnabled ? cookieSettings : defaultSettings;
+  const getStorageValue = isCookieEnabled ? getCookie : getStorage;
 
-export function SettingsProvider({ children, defaultSettings }: SettingsProviderProps) {
-  const { state, update, reset } = useLocalStorage(STORAGE_KEY, defaultSettings);
+  const { state, setState, resetState, setField } = useStorage<SettingsState>(
+    storageKey,
+    initialSettings
+  );
 
   const [openDrawer, setOpenDrawer] = useState(false);
 
-  const isArabic = localStorageGetItem('i18nextLng') === 'ar';
-
-  useEffect(() => {
-    if (isArabic) {
-      onChangeDirectionByLang('ar');
-    }
-  }, [isArabic]);
-
-  // Direction by lang
-  const onChangeDirectionByLang = useCallback(
-    (lang: string) => {
-      update('themeDirection', lang === 'ar' ? 'rtl' : 'ltr');
-    },
-    [update]
-  );
-
-  // Drawer
   const onToggleDrawer = useCallback(() => {
     setOpenDrawer((prev) => !prev);
   }, []);
@@ -47,31 +40,39 @@ export function SettingsProvider({ children, defaultSettings }: SettingsProvider
 
   const canReset = !isEqual(state, defaultSettings);
 
+  const onReset = useCallback(() => {
+    resetState(defaultSettings);
+  }, [defaultSettings, resetState]);
+
+  // Version check and reset handling
+  useEffect(() => {
+    const storedValue = getStorageValue<SettingsState>(storageKey);
+
+    if (storedValue) {
+      try {
+        if (!storedValue.version || storedValue.version !== defaultSettings.version) {
+          onReset();
+        }
+      } catch {
+        onReset();
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const memoizedValue = useMemo(
     () => ({
-      ...state,
-      onUpdate: update,
-      // Direction
-      onChangeDirectionByLang,
-      // Reset
       canReset,
-      onReset: reset,
-      // Drawer
-      open: openDrawer,
-      onToggle: onToggleDrawer,
-      onClose: onCloseDrawer,
-    }),
-    [
-      reset,
-      update,
-      state,
-      canReset,
+      onReset,
       openDrawer,
       onCloseDrawer,
       onToggleDrawer,
-      onChangeDirectionByLang,
-    ]
+      state,
+      setState,
+      setField,
+    }),
+    [canReset, onReset, openDrawer, onCloseDrawer, onToggleDrawer, state, setField, setState]
   );
 
-  return <SettingsContext.Provider value={memoizedValue}>{children}</SettingsContext.Provider>;
+  return <SettingsContext value={memoizedValue}>{children}</SettingsContext>;
 }

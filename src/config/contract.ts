@@ -1,6 +1,6 @@
 import { erc20Abi } from 'viem';
 
-import { config } from '@/config';
+import { CONFIG } from '@/global-config';
 import CSModuleAbi from '@/abis/lido/CSModule.json';
 import CSAccountingAbi from '@/abis/lido/CSAccounting.json';
 import SafeStakeNetworkV4Abi from '@/abis/SafeStakeNetworkV4';
@@ -11,37 +11,37 @@ import SafeStakeOperatorConfigAbi from '@/abis/SafeStakeOperatorConfig';
 
 export const erc20Contract = {
   abi: erc20Abi,
-  address: config.contractAddress.token,
+  address: CONFIG.contractAddress.token,
 } as const;
 
 export const networkContract = {
   abi: SafeStakeNetworkV4Abi,
-  address: config.contractAddress.network,
+  address: CONFIG.contractAddress.network,
 } as const;
 
 export const registryContract = {
   abi: SafeStakeRegistryV3Abi,
-  address: config.contractAddress.registry,
+  address: CONFIG.contractAddress.registry,
 } as const;
 
 export const operatorConfigContract = {
   abi: SafeStakeOperatorConfigAbi,
-  address: config.contractAddress.operatorConfig,
+  address: CONFIG.contractAddress.operatorConfig,
 } as const;
 
 export const clusterNodeContract = {
   abi: SafeStakeClusterNodeAbi,
-  address: config.contractAddress.clusterNode,
+  address: CONFIG.contractAddress.clusterNode,
 } as const;
 
 export const csmModuleContract = {
   abi: CSModuleAbi,
-  address: config.contractAddress.csmModule,
+  address: CONFIG.contractAddress.csmModule,
 } as const;
 
 export const csmAccountingContract = {
   abi: CSAccountingAbi,
-  address: config.contractAddress.csmAccounting,
+  address: CONFIG.contractAddress.csmAccounting,
 } as const;
 
 // export const csmPermissionlessGateContract = {

@@ -1,13 +1,11 @@
 import { atom, useAtom } from 'jotai';
 
-import { config } from '@/config';
+import { CONFIG } from '@/global-config';
 import { IResponseOperator } from '@/types';
 
 export const keyStoreFileListAtom = atom<File[]>([]);
 
-export const isExceedMaxFilesAtom = atom(
-  (get) => get(keyStoreFileListAtom).length > config.maxKeyStoreFiles
-);
+export const isExceedMaxFilesAtom = atom((get) => get(keyStoreFileListAtom).length > CONFIG.maxKeyStoreFiles);
 
 export const isJsonFileAtom = atom((get) =>
   get(keyStoreFileListAtom).every((file) => file?.type === 'application/json')
@@ -19,7 +17,7 @@ export const keyStorePublicKeysAtom = atom<string[]>([]);
 
 export const selectedOperatorsAtom = atom<IResponseOperator[]>([]);
 
-export const currentCommitteeSizeAtom = atom(config.operatorThresholdList[0]);
+export const currentCommitteeSizeAtom = atom(CONFIG.operatorThresholdList[0]);
 
 export const useSelectedOperators = () => {
   const [selectedOperators, setSelectedOperators] = useAtom(selectedOperatorsAtom);
@@ -48,9 +46,7 @@ export const useSelectedOperators = () => {
   const isSelectedOperators = (operator: IResponseOperator) =>
     selectedOperators.map((item) => item.id).includes(operator.id);
 
-  const allSelectedOperatorsVerified = selectedOperators.every(
-    (operator) => operator.verified || operator.fromDao
-  );
+  const allSelectedOperatorsVerified = selectedOperators.every((operator) => operator.verified || operator.fromDao);
 
   const must2verifiedOperators =
     selectedOperators.filter((operator) => operator.verified || operator.fromDao).length >= 2;
@@ -58,14 +54,14 @@ export const useSelectedOperators = () => {
   const isSelectedEnoughOperators = selectedOperators.length === currentCommitteeSize.sharesNumber;
 
   const isExceedMaxOperators = selectedOperators.some(
-    (operator) => operator.validator_count >= config.maxValidatorCount
+    (operator) => operator.validator_count >= CONFIG.maxValidatorCount
   );
 
   const resetAll = () => {
     setSelectedOperators([]);
     setKeyStorePrivateKeys([]);
     setKeyStorePublicKeys([]);
-    setCurrentCommitteeSize(config.operatorThresholdList[0]);
+    setCurrentCommitteeSize(CONFIG.operatorThresholdList[0]);
     setKeyStoreFileListAtom([]);
   };
 

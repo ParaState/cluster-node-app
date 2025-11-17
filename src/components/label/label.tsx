@@ -1,42 +1,38 @@
-import { forwardRef } from 'react';
+import type { LabelProps } from './types';
 
-import Box from '@mui/material/Box';
-import { useTheme } from '@mui/material/styles';
+import { upperFirst } from 'es-toolkit';
+import { mergeClasses } from 'minimal-shared/utils';
 
-import { LabelProps } from './types';
-import { StyledLabel } from './styles';
+import { labelClasses } from './classes';
+import { LabelRoot, LabelIcon } from './styles';
 
-const Label = forwardRef<HTMLSpanElement, LabelProps>(
-  ({ children, color = 'default', variant = 'soft', startIcon, endIcon, sx, ...other }, ref) => {
-    const theme = useTheme();
+// ----------------------------------------------------------------------
 
-    const iconStyles = {
-      width: 16,
-      height: 16,
-      '& svg, img': { width: 1, height: 1, objectFit: 'cover' },
-    };
+export function Label({
+  sx,
+  endIcon,
+  children,
+  startIcon,
+  className,
+  disabled,
+  variant = 'soft',
+  color = 'default',
+  ...other
+}: LabelProps) {
+  return (
+    <LabelRoot
+      color={color}
+      variant={variant}
+      disabled={disabled}
+      className={mergeClasses([labelClasses.root, className])}
+      sx={sx}
+      {...other}
+    >
+      {startIcon && <LabelIcon className={labelClasses.icon}>{startIcon}</LabelIcon>}
 
-    return (
-      <StyledLabel
-        ref={ref}
-        component="span"
-        ownerState={{ color, variant }}
-        sx={{
-          ...(startIcon && { pl: 0.75 }),
-          ...(endIcon && { pr: 0.75 }),
-          ...sx,
-        }}
-        theme={theme}
-        {...other}
-      >
-        {startIcon && <Box sx={{ mr: 0.75, ...iconStyles }}> {startIcon} </Box>}
+      {typeof children === 'string' ? upperFirst(children) : children}
 
-        {children}
-
-        {endIcon && <Box sx={{ ml: 0.75, ...iconStyles }}> {endIcon} </Box>}
-      </StyledLabel>
-    );
-  }
-);
-
-export default Label;
+      {endIcon && <LabelIcon className={labelClasses.icon}>{endIcon}</LabelIcon>}
+    </LabelRoot>
+  );
+}

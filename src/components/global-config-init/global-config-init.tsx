@@ -1,9 +1,11 @@
+'use client';
+
 import { atom, useAtom } from 'jotai';
 import { atomWithStorage } from 'jotai/utils';
 import { useMemo, useEffect, useCallback } from 'react';
 import { useReadContract, useReadContracts } from 'wagmi';
 
-import { config } from '@/config';
+import { CONFIG } from '@/global-config';
 import { CurrentFeeMode } from '@/types';
 import { useSelectedOperators } from '@/stores';
 import { isAddressZero, nativeTokenInfo } from '@/utils';
@@ -141,11 +143,7 @@ export const GlobalConfigInit = () => {
   }, [tokenResult.data, tokenResult.isSuccess, readFeeTokenAddress.data, setTokenInfo]);
 
   useEffect(() => {
-    if (
-      readClusterNodeFeeTokenAddress.data &&
-      clusterNodeFeeTokenResult.isSuccess &&
-      clusterNodeFeeTokenResult.data
-    ) {
+    if (readClusterNodeFeeTokenAddress.data && clusterNodeFeeTokenResult.isSuccess && clusterNodeFeeTokenResult.data) {
       if (isAddressZero(readClusterNodeFeeTokenAddress.data)) {
         setClusterNodeFeeTokenInfo({
           ...nativeTokenInfo,
@@ -210,15 +208,15 @@ export const useGlobalConfig = () => {
       return {
         [CurrentFeeMode.minimum]: subscriptionFeeFeeByBlocks(
           currentCommitteeSize.sharesNumber,
-          config.minimumBlocksValidatorShouldPay
+          CONFIG.minimumBlocksValidatorShouldPay
         ),
         [CurrentFeeMode.month]: subscriptionFeeFeeByBlocks(
           currentCommitteeSize.sharesNumber,
-          config.GLOBAL_VARIABLE.BLOCKS_PER_MONTH
+          CONFIG.GLOBAL_VARIABLE.BLOCKS_PER_MONTH
         ),
         [CurrentFeeMode.year]: subscriptionFeeFeeByBlocks(
           currentCommitteeSize.sharesNumber,
-          config.GLOBAL_VARIABLE.BLOCKS_PER_YEAR
+          CONFIG.GLOBAL_VARIABLE.BLOCKS_PER_YEAR
         ),
       };
     }

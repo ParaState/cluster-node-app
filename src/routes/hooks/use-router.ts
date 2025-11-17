@@ -1,18 +1,46 @@
-import { useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
+'use client';
+
+import NProgress from 'nprogress';
+import { useMemo, useCallback } from 'react';
+import { isEqualPath } from 'minimal-shared/utils';
+import { useRouter as useNextRouter } from 'next/navigation';
+
+// ----------------------------------------------------------------------
+
+/**
+ * Customized useRouter hook with NProgress integration.
+ */
 
 export function useRouter() {
-  const navigate = useNavigate();
+  const nextRouter = useNextRouter();
+
+  const push: ReturnType<typeof useNextRouter>['push'] = useCallback(
+    (href, options) => {
+      if (typeof window !== 'undefined' && !isEqualPath(href, window.location.href, { deep: false })) {
+        NProgress.start();
+      }
+      nextRouter.push(href, options);
+    },
+    [nextRouter]
+  );
+
+  const replace: ReturnType<typeof useNextRouter>['replace'] = useCallback(
+    (href, options) => {
+      if (typeof window !== 'undefined' && !isEqualPath(href, window.location.href, { deep: false })) {
+        NProgress.start();
+      }
+      nextRouter.replace(href, options);
+    },
+    [nextRouter]
+  );
 
   const router = useMemo(
     () => ({
-      back: () => navigate(-1),
-      forward: () => navigate(1),
-      reload: () => window.location.reload(),
-      push: (href: string) => navigate(href),
-      replace: (href: string) => navigate(href, { replace: true }),
+      ...nextRouter,
+      push,
+      replace,
     }),
-    [navigate]
+    [nextRouter, push, replace]
   );
 
   return router;

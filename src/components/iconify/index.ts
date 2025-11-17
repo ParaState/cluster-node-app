@@ -1,3 +1,5 @@
-export * from './types';
+export * from './classes';
 
-export { default } from './iconify';
+export * from './iconify';
+
+export * from './register-icons';

@@ -1,38 +1,42 @@
-import { m, MotionProps } from 'framer-motion';
+import type { MotionProps } from 'framer-motion';
+import type { BoxProps } from '@mui/material/Box';
 
-import Box, { BoxProps } from '@mui/material/Box';
+import { m } from 'framer-motion';
 
-import { useResponsive } from '@/hooks/use-responsive';
+import Box from '@mui/material/Box';
+import useMediaQuery from '@mui/material/useMediaQuery';
 
 import { varContainer } from './variants';
 
-type IProps = BoxProps & MotionProps;
+// ----------------------------------------------------------------------
 
-interface Props extends IProps {
-  children: React.ReactNode;
-  disableAnimatedMobile?: boolean;
-}
+export type MotionViewportProps = BoxProps &
+  MotionProps & {
+    disableAnimate?: boolean;
+  };
 
-export default function MotionViewport({
+export function MotionViewport({
   children,
-  disableAnimatedMobile = true,
+  viewport,
+  disableAnimate = true,
   ...other
-}: Props) {
-  const smDown = useResponsive('down', 'sm');
+}: MotionViewportProps) {
+  const smDown = useMediaQuery((theme) => theme.breakpoints.down('sm'));
 
-  if (smDown && disableAnimatedMobile) {
-    return <Box {...other}>{children}</Box>;
-  }
+  const disabled = smDown && disableAnimate;
+
+  const baseProps = disabled
+    ? {}
+    : {
+        component: m.div,
+        initial: 'initial',
+        whileInView: 'animate',
+        variants: varContainer(),
+        viewport: { once: true, amount: 0.3, ...viewport },
+      };
 
   return (
-    <Box
-      component={m.div}
-      initial="initial"
-      whileInView="animate"
-      viewport={{ once: true, amount: 0.3 }}
-      variants={varContainer()}
-      {...other}
-    >
+    <Box {...baseProps} {...other}>
       {children}
     </Box>
   );

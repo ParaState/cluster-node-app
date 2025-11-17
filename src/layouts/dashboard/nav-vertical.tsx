@@ -1,91 +1,135 @@
-import { useEffect } from 'react';
+import type { Breakpoint } from '@mui/material/styles';
+import type { NavSectionProps } from 'src/components/nav-section';
+
+import { varAlpha, mergeClasses } from 'minimal-shared/utils';
 
 import Box from '@mui/material/Box';
-import Stack from '@mui/material/Stack';
-import Drawer from '@mui/material/Drawer';
+import { styled } from '@mui/material/styles';
 
-import { usePathname } from '@/routes/hooks';
+import { Logo } from 'src/components/logo';
+import { Scrollbar } from 'src/components/scrollbar';
+import { NavSectionMini, NavSectionVertical } from 'src/components/nav-section';
 
-import { useResponsive } from '@/hooks';
-import { NAV } from '@/layouts/config-layout';
-
-import Logo from '@/components/logo';
-import Scrollbar from '@/components/scrollbar';
-import { NavSectionVertical } from '@/components/nav-section';
-
-import { useNavData } from './config-navigation';
+import { layoutClasses } from '../core';
+import { NavUpgrade } from '../components/nav-upgrade';
+import { NavToggleButton } from '../components/nav-toggle-button';
 
 // ----------------------------------------------------------------------
 
-type Props = {
-  openNav: boolean;
-  onCloseNav: VoidFunction;
-};
+export type NavVerticalProps = React.ComponentProps<'div'> &
+  NavSectionProps & {
+    isNavMini: boolean;
+    layoutQuery?: Breakpoint;
+    onToggleNav: () => void;
+    slots?: {
+      topArea?: React.ReactNode;
+      bottomArea?: React.ReactNode;
+    };
+  };
 
-export default function NavVertical({ openNav, onCloseNav }: Props) {
-  const pathname = usePathname();
-  const navData = useNavData();
-  const lgUp = useResponsive('up', 'lg');
+export function NavVertical({
+  sx,
+  data,
+  slots,
+  cssVars,
+  className,
+  isNavMini,
+  onToggleNav,
+  checkPermissions,
+  layoutQuery = 'md',
+  ...other
+}: NavVerticalProps) {
+  const renderNavVertical = () => (
+    <>
+      {slots?.topArea ?? (
+        <Box sx={{ pl: 3.5, pt: 2.5, pb: 1 }}>
+          <Logo />
+        </Box>
+      )}
 
-  useEffect(() => {
-    if (openNav) {
-      onCloseNav();
-    }
-  }, [pathname]);
+      <Scrollbar fillContent>
+        <NavSectionVertical
+          data={data}
+          cssVars={cssVars}
+          checkPermissions={checkPermissions}
+          sx={{ px: 2, flex: '1 1 auto' }}
+        />
 
-  const renderContent = (
-    <Scrollbar
-      sx={{
-        height: 1,
-        '& .simplebar-content': {
-          height: 1,
-          display: 'flex',
-          flexDirection: 'column',
-        },
-      }}
-    >
-      <Stack sx={{ mx: 3, mt: 2, display: 'block' }}>
-        <Logo />
-      </Stack>
+        {slots?.bottomArea ?? <NavUpgrade />}
+      </Scrollbar>
+    </>
+  );
 
-      <NavSectionVertical data={navData} />
-      <Box sx={{ flexGrow: 1 }} />
-    </Scrollbar>
+  const renderNavMini = () => (
+    <>
+      {slots?.topArea ?? (
+        <Box sx={{ display: 'flex', justifyContent: 'center', py: 2.5 }}>
+          <Logo />
+        </Box>
+      )}
+
+      <NavSectionMini
+        data={data}
+        cssVars={cssVars}
+        checkPermissions={checkPermissions}
+        sx={[
+          (theme) => ({
+            ...theme.mixins.hideScrollY,
+            pb: 2,
+            px: 0.5,
+            flex: '1 1 auto',
+            overflowY: 'auto',
+          }),
+        ]}
+      />
+
+      {slots?.bottomArea}
+    </>
   );
 
   return (
-    <Box
-      sx={{
-        flexShrink: { lg: 0 },
-        width: { lg: NAV.W_VERTICAL },
-      }}
+    <NavRoot
+      isNavMini={isNavMini}
+      layoutQuery={layoutQuery}
+      className={mergeClasses([layoutClasses.nav.root, layoutClasses.nav.vertical, className])}
+      sx={sx}
+      {...other}
     >
-      {/* <NavToggleButton /> */}
-
-      {lgUp ? (
-        <Stack
-          sx={{
-            height: 1,
-            position: 'fixed',
-            width: NAV.W_VERTICAL,
-            borderRight: (theme) => `solid 1px ${theme.palette.divider}`,
-          }}
-        >
-          {renderContent}
-        </Stack>
-      ) : (
-        <Drawer
-          open={openNav}
-          onClose={onCloseNav}
-          PaperProps={{
-            sx: {
-              width: NAV.W_VERTICAL,
-            },
-          }}
-        >
-          {renderContent}
-        </Drawer>
-      )}
-    </Box>
+      <NavToggleButton
+        isNavMini={isNavMini}
+        onClick={onToggleNav}
+        sx={[
+          (theme) => ({
+            display: 'none',
+            [theme.breakpoints.up(layoutQuery)]: { display: 'inline-flex' },
+          }),
+        ]}
+      />
+      {isNavMini ? renderNavMini() : renderNavVertical()}
+    </NavRoot>
   );
 }
+
+// ----------------------------------------------------------------------
+
+const NavRoot = styled('div', {
+  shouldForwardProp: (prop: string) => !['isNavMini', 'layoutQuery', 'sx'].includes(prop),
+})<Pick<NavVerticalProps, 'isNavMini' | 'layoutQuery'>>(
+  ({ isNavMini, layoutQuery = 'md', theme }) => ({
+    top: 0,
+    left: 0,
+    height: '100%',
+    display: 'none',
+    position: 'fixed',
+    flexDirection: 'column',
+    zIndex: 'var(--layout-nav-zIndex)',
+    backgroundColor: 'var(--layout-nav-bg)',
+    width: isNavMini ? 'var(--layout-nav-mini-width)' : 'var(--layout-nav-vertical-width)',
+    borderRight: `1px solid var(--layout-nav-border-color, ${varAlpha(theme.vars.palette.grey['500Channel'], 0.12)})`,
+    transition: theme.transitions.create(['width'], {
+      easing: 'var(--layout-transition-easing)',
+      duration: 'var(--layout-transition-duration)',
+    }),
+    [theme.breakpoints.up(layoutQuery)]: { display: 'flex' },
+  })
+);

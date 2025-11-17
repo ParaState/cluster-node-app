@@ -1,7 +1,7 @@
 import { useAtom } from 'jotai';
 import { atomWithStorage } from 'jotai/utils';
 
-import { config } from '@/config';
+import { CONFIG } from '@/global-config';
 import { IResponseClusterNodeValidatorItem } from '@/types';
 
 export const clusterPubkeyAtom = atomWithStorage('clusterPubkey', '');
@@ -11,10 +11,7 @@ export const useClusterPubkey = () => {
   return { clusterPubkey, setClusterPubkey };
 };
 
-export const selectedValidatorAtom = atomWithStorage<IResponseClusterNodeValidatorItem[]>(
-  'selectedValidator',
-  []
-);
+export const selectedValidatorAtom = atomWithStorage<IResponseClusterNodeValidatorItem[]>('selectedValidator', []);
 
 export const useSelectedValidator = () => {
   const [selectedValidator, setSelectedValidator] = useAtom(selectedValidatorAtom);
@@ -27,7 +24,7 @@ export const useSelectedValidator = () => {
     const depositData = selectedValidator.map((item) => JSON.parse(item.deposit_data));
     const lidoCSMWithdrawalAddress = depositData.every((item) =>
       (item.withdrawal_credentials as string).includes(
-        config.contractAddress.lidoWithdrawalAddress.slice(2).toLowerCase()
+        CONFIG.contractAddress.lidoWithdrawalAddress.slice(2).toLowerCase()
       )
     );
     return lidoCSMWithdrawalAddress;
@@ -52,10 +49,7 @@ export const useNodeOperatorId = () => {
   return { nodeOperatorId, setNodeOperatorId };
 };
 
-const hasVisitedAtom = atomWithStorage<string>(
-  'hasVisited',
-  localStorage.getItem('hasVisited') || ''
-);
+const hasVisitedAtom = atomWithStorage<string>('hasVisited', localStorage.getItem('hasVisited') || '');
 
 export const useFirstVisit = () => {
   const [hasVisited, setHasVisited] = useAtom(hasVisitedAtom);

@@ -1,22 +1,42 @@
-export type SettingsValueProps = {
-  themeStretch: boolean;
-  themeMode: 'light' | 'dark';
-  themeDirection: 'rtl' | 'ltr';
-  themeContrast: 'default' | 'bold';
-  themeLayout: 'vertical' | 'horizontal' | 'mini';
-  themeColorPresets: 'default' | 'cyan' | 'purple' | 'blue' | 'orange' | 'red';
+import type { Theme, SxProps } from '@mui/material/styles';
+import type { ThemeConfig } from 'src/theme/theme-config';
+import type { ThemeColorPreset } from 'src/theme/with-settings';
+
+// ----------------------------------------------------------------------
+
+export type SettingsState = {
+  version: string;
+  fontSize: number;
+  fontFamily: string;
+  compactLayout: boolean;
+  contrast: 'default' | 'hight';
+  primaryColor: ThemeColorPreset;
+  mode: ThemeConfig['defaultMode'];
+  navColor: 'integrate' | 'apparent';
+  direction: ThemeConfig['direction'];
+  navLayout: 'vertical' | 'horizontal' | 'mini';
 };
 
-export type SettingsContextProps = SettingsValueProps & {
-  // Update
-  onUpdate: (name: string, value: string | boolean) => void;
-  // Direction by lang
-  onChangeDirectionByLang: (lang: string) => void;
-  // Reset
+export type SettingsContextValue = {
+  state: SettingsState;
   canReset: boolean;
-  onReset: VoidFunction;
+  onReset: () => void;
+  setState: (updateValue: Partial<SettingsState>) => void;
+  setField: (name: keyof SettingsState, updateValue: SettingsState[keyof SettingsState]) => void;
   // Drawer
-  open: boolean;
-  onToggle: VoidFunction;
-  onClose: VoidFunction;
+  openDrawer: boolean;
+  onCloseDrawer: () => void;
+  onToggleDrawer: () => void;
+};
+
+export type SettingsProviderProps = {
+  cookieSettings?: SettingsState;
+  defaultSettings: SettingsState;
+  children: React.ReactNode;
+  storageKey?: string;
+};
+
+export type SettingsDrawerProps = {
+  sx?: SxProps<Theme>;
+  defaultSettings: SettingsState;
 };

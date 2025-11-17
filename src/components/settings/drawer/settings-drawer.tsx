@@ -1,191 +1,339 @@
-import Stack from '@mui/material/Stack';
+'use client';
+
+import type { SettingsState, SettingsDrawerProps } from '../types';
+
+import { useEffect, useCallback } from 'react';
+import { hasKeys, varAlpha } from 'minimal-shared/utils';
+
+import Box from '@mui/material/Box';
 import Badge from '@mui/material/Badge';
-import Divider from '@mui/material/Divider';
+import Drawer from '@mui/material/Drawer';
+import SvgIcon from '@mui/material/SvgIcon';
 import Tooltip from '@mui/material/Tooltip';
-import { useTheme } from '@mui/material/styles';
 import IconButton from '@mui/material/IconButton';
 import Typography from '@mui/material/Typography';
-import Drawer, { drawerClasses } from '@mui/material/Drawer';
+import { useColorScheme } from '@mui/material/styles';
 
-import { paper } from '@/theme/css';
+import { themeConfig } from 'src/theme';
+import { primaryColorPresets } from 'src/theme/with-settings';
 
-import Iconify from '../../iconify';
-import Scrollbar from '../../scrollbar';
-import BaseOptions from './base-option';
-import LayoutOptions from './layout-options';
-import PresetsOptions from './presets-options';
-import StretchOptions from './stretch-options';
-import { useSettingsContext } from '../context';
-import FullScreenOption from './fullscreen-option';
+import { Label } from 'src/components/label';
 
-export default function SettingsDrawer() {
-  const theme = useTheme();
+import { settingIcons } from './icons';
+import { Iconify } from '../../iconify';
+import { BaseOption } from './base-option';
+import { Scrollbar } from '../../scrollbar';
+import { SmallBlock, LargeBlock } from './styles';
+import { PresetsOptions } from './presets-options';
+import { FullScreenButton } from './fullscreen-button';
+import { FontSizeOptions, FontFamilyOptions } from './font-options';
+import { useSettingsContext } from '../context/use-settings-context';
+import { NavColorOptions, NavLayoutOptions } from './nav-layout-option';
 
+// ----------------------------------------------------------------------
+
+export function SettingsDrawer({ sx, defaultSettings }: SettingsDrawerProps) {
   const settings = useSettingsContext();
+  const { mode, setMode, colorScheme } = useColorScheme();
 
-  const labelStyles = {
-    mb: 1.5,
-    color: 'text.disabled',
-    fontWeight: 'fontWeightSemiBold',
+  // Visible options by default settings
+  const visibility = {
+    mode: hasKeys(defaultSettings, ['mode']),
+    contrast: hasKeys(defaultSettings, ['contrast']),
+    navColor: hasKeys(defaultSettings, ['navColor']),
+    fontSize: hasKeys(defaultSettings, ['fontSize']),
+    direction: hasKeys(defaultSettings, ['direction']),
+    navLayout: hasKeys(defaultSettings, ['navLayout']),
+    fontFamily: hasKeys(defaultSettings, ['fontFamily']),
+    primaryColor: hasKeys(defaultSettings, ['primaryColor']),
+    compactLayout: hasKeys(defaultSettings, ['compactLayout']),
   };
 
-  const renderHead = (
-    <Stack
-      direction="row"
-      alignItems="center"
-      justifyContent="space-between"
-      sx={{ py: 2, pr: 1, pl: 2.5 }}
+  useEffect(() => {
+    if (mode !== undefined && mode !== settings.state.mode) {
+      settings.setState({ mode });
+    }
+  }, [mode, settings]);
+
+  const handleReset = useCallback(() => {
+    settings.onReset();
+    setMode(null);
+  }, [setMode, settings]);
+
+  const renderHead = () => (
+    <Box
+      sx={{
+        py: 2,
+        pr: 1,
+        pl: 2.5,
+        display: 'flex',
+        alignItems: 'center',
+      }}
     >
       <Typography variant="h6" sx={{ flexGrow: 1 }}>
         Settings
       </Typography>
 
-      <Tooltip title="Reset">
-        <IconButton onClick={settings.onReset}>
+      <FullScreenButton />
+
+      <Tooltip title="Reset all">
+        <IconButton onClick={handleReset}>
           <Badge color="error" variant="dot" invisible={!settings.canReset}>
             <Iconify icon="solar:restart-bold" />
           </Badge>
         </IconButton>
       </Tooltip>
 
-      <IconButton onClick={settings.onClose}>
-        <Iconify icon="mingcute:close-line" />
-      </IconButton>
-    </Stack>
+      <Tooltip title="Close">
+        <IconButton onClick={settings.onCloseDrawer}>
+          <Iconify icon="mingcute:close-line" />
+        </IconButton>
+      </Tooltip>
+    </Box>
   );
 
-  const renderMode = (
-    <div>
-      <Typography variant="caption" component="div" sx={{ ...labelStyles }}>
-        Mode
-      </Typography>
-
-      <BaseOptions
-        value={settings.themeMode}
-        onChange={(newValue: string) => settings.onUpdate('themeMode', newValue)}
-        options={['light', 'dark']}
-        icons={['sun', 'moon']}
-      />
-    </div>
+  const renderMode = () => (
+    <BaseOption
+      label="Mode"
+      selected={settings.state.mode === 'dark'}
+      icon={<SvgIcon>{settingIcons.moon}</SvgIcon>}
+      action={
+        mode === 'system' ? (
+          <Label
+            sx={{
+              height: 20,
+              cursor: 'inherit',
+              borderRadius: '20px',
+              fontWeight: 'fontWeightSemiBold',
+            }}
+          >
+            System
+          </Label>
+        ) : null
+      }
+      onChangeOption={() => {
+        setMode(colorScheme === 'light' ? 'dark' : 'light');
+      }}
+    />
   );
 
-  const renderContrast = (
-    <div>
-      <Typography variant="caption" component="div" sx={{ ...labelStyles }}>
-        Contrast
-      </Typography>
-
-      <BaseOptions
-        value={settings.themeContrast}
-        onChange={(newValue: string) => settings.onUpdate('themeContrast', newValue)}
-        options={['default', 'bold']}
-        icons={['contrast', 'contrast_bold']}
-      />
-    </div>
+  const renderContrast = () => (
+    <BaseOption
+      label="Contrast"
+      selected={settings.state.contrast === 'hight'}
+      icon={<SvgIcon>{settingIcons.contrast}</SvgIcon>}
+      onChangeOption={() => {
+        settings.setState({
+          contrast: settings.state.contrast === 'default' ? 'hight' : 'default',
+        });
+      }}
+    />
   );
 
-  const renderDirection = (
-    <div>
-      <Typography variant="caption" component="div" sx={{ ...labelStyles }}>
-        Direction
-      </Typography>
-
-      <BaseOptions
-        value={settings.themeDirection}
-        onChange={(newValue: string) => settings.onUpdate('themeDirection', newValue)}
-        options={['ltr', 'rtl']}
-        icons={['align_left', 'align_right']}
-      />
-    </div>
+  const renderDirection = () => (
+    <BaseOption
+      label="Right to left"
+      selected={settings.state.direction === 'rtl'}
+      icon={<SvgIcon>{settingIcons.alignRight}</SvgIcon>}
+      onChangeOption={() => {
+        settings.setState({ direction: settings.state.direction === 'ltr' ? 'rtl' : 'ltr' });
+      }}
+    />
   );
 
-  const renderLayout = (
-    <div>
-      <Typography variant="caption" component="div" sx={{ ...labelStyles }}>
-        Layout
-      </Typography>
-
-      <LayoutOptions
-        value={settings.themeLayout}
-        onChange={(newValue: string) => settings.onUpdate('themeLayout', newValue)}
-        options={['vertical', 'horizontal', 'mini']}
-      />
-    </div>
+  const renderCompactLayout = () => (
+    <BaseOption
+      tooltip="Dashboard only and available at large resolutions > 1600px (xl)"
+      label="Compact"
+      selected={!!settings.state.compactLayout}
+      icon={<SvgIcon>{settingIcons.autofitWidth}</SvgIcon>}
+      onChangeOption={() => {
+        settings.setState({ compactLayout: !settings.state.compactLayout });
+      }}
+    />
   );
 
-  const renderStretch = (
-    <div>
-      <Typography
-        variant="caption"
-        component="div"
-        sx={{
-          ...labelStyles,
-          display: 'inline-flex',
-          alignItems: 'center',
-        }}
-      >
-        Stretch
-        <Tooltip title="Only available at large resolutions > 1600px (xl)">
-          <Iconify icon="eva:info-outline" width={16} sx={{ ml: 0.5 }} />
-        </Tooltip>
-      </Typography>
-
-      <StretchOptions
-        value={settings.themeStretch}
-        onChange={() => settings.onUpdate('themeStretch', !settings.themeStretch)}
-      />
-    </div>
-  );
-
-  const renderPresets = (
-    <div>
-      <Typography variant="caption" component="div" sx={{ ...labelStyles }}>
-        Presets
-      </Typography>
-
+  const renderPresets = () => (
+    <LargeBlock
+      title="Presets"
+      canReset={settings.state.primaryColor !== defaultSettings.primaryColor}
+      onReset={() => {
+        settings.setState({ primaryColor: defaultSettings.primaryColor });
+      }}
+    >
       <PresetsOptions
-        value={settings.themeColorPresets}
-        onChange={(newValue: string) => settings.onUpdate('themeColorPresets', newValue)}
+        icon={<SvgIcon sx={{ width: 28, height: 28 }}>{settingIcons.siderbarDuotone}</SvgIcon>}
+        options={(Object.keys(primaryColorPresets) as SettingsState['primaryColor'][]).map(
+          (key) => ({
+            name: key,
+            value: primaryColorPresets[key].main,
+          })
+        )}
+        value={settings.state.primaryColor}
+        onChangeOption={(newOption) => {
+          settings.setState({ primaryColor: newOption });
+        }}
       />
-    </div>
+    </LargeBlock>
+  );
+
+  const renderNav = () => (
+    <LargeBlock title="Nav" tooltip="Dashboard only" sx={{ gap: 2.5 }}>
+      {visibility.navLayout && (
+        <SmallBlock
+          label="Layout"
+          canReset={settings.state.navLayout !== defaultSettings.navLayout}
+          onReset={() => {
+            settings.setState({ navLayout: defaultSettings.navLayout });
+          }}
+        >
+          <NavLayoutOptions
+            value={settings.state.navLayout}
+            onChangeOption={(newOption) => {
+              settings.setState({ navLayout: newOption });
+            }}
+            options={[
+              {
+                value: 'vertical',
+                icon: (
+                  <SvgIcon sx={{ width: 1, height: 'auto' }}>{settingIcons.navVertical}</SvgIcon>
+                ),
+              },
+              {
+                value: 'horizontal',
+                icon: (
+                  <SvgIcon sx={{ width: 1, height: 'auto' }}>{settingIcons.navHorizontal}</SvgIcon>
+                ),
+              },
+              {
+                value: 'mini',
+                icon: <SvgIcon sx={{ width: 1, height: 'auto' }}>{settingIcons.navMini}</SvgIcon>,
+              },
+            ]}
+          />
+        </SmallBlock>
+      )}
+      {visibility.navColor && (
+        <SmallBlock
+          label="Color"
+          canReset={settings.state.navColor !== defaultSettings.navColor}
+          onReset={() => {
+            settings.setState({ navColor: defaultSettings.navColor });
+          }}
+        >
+          <NavColorOptions
+            value={settings.state.navColor}
+            onChangeOption={(newOption) => {
+              settings.setState({ navColor: newOption });
+            }}
+            options={[
+              {
+                label: 'Integrate',
+                value: 'integrate',
+                icon: <SvgIcon>{settingIcons.sidebarOutline}</SvgIcon>,
+              },
+              {
+                label: 'Apparent',
+                value: 'apparent',
+                icon: <SvgIcon>{settingIcons.sidebarFill}</SvgIcon>,
+              },
+            ]}
+          />
+        </SmallBlock>
+      )}
+    </LargeBlock>
+  );
+
+  const renderFont = () => (
+    <LargeBlock title="Font" sx={{ gap: 2.5 }}>
+      {visibility.fontFamily && (
+        <SmallBlock
+          label="Family"
+          canReset={settings.state.fontFamily !== defaultSettings.fontFamily}
+          onReset={() => {
+            settings.setState({ fontFamily: defaultSettings.fontFamily });
+          }}
+        >
+          <FontFamilyOptions
+            value={settings.state.fontFamily}
+            onChangeOption={(newOption) => {
+              settings.setState({ fontFamily: newOption });
+            }}
+            options={[
+              themeConfig.fontFamily.primary,
+              'Inter Variable',
+              'DM Sans Variable',
+              'Nunito Sans Variable',
+            ]}
+            icon={<SvgIcon sx={{ width: 28, height: 28 }}>{settingIcons.font}</SvgIcon>}
+          />
+        </SmallBlock>
+      )}
+      {visibility.fontSize && (
+        <SmallBlock
+          label="Size"
+          canReset={settings.state.fontSize !== defaultSettings.fontSize}
+          onReset={() => {
+            settings.setState({ fontSize: defaultSettings.fontSize });
+          }}
+          sx={{ gap: 5 }}
+        >
+          <FontSizeOptions
+            options={[12, 20]}
+            value={settings.state.fontSize}
+            onChangeOption={(newOption) => {
+              settings.setState({ fontSize: newOption });
+            }}
+          />
+        </SmallBlock>
+      )}
+    </LargeBlock>
   );
 
   return (
     <Drawer
       anchor="right"
-      open={settings.open}
-      onClose={settings.onClose}
+      open={settings.openDrawer}
+      onClose={settings.onCloseDrawer}
       slotProps={{
         backdrop: { invisible: true },
-      }}
-      sx={{
-        [`& .${drawerClasses.paper}`]: {
-          ...paper({ theme, bgcolor: theme.palette.background.default }),
-          width: 280,
+        paper: {
+          sx: [
+            (theme) => ({
+              ...theme.mixins.paperStyles(theme, {
+                color: varAlpha(theme.vars.palette.background.defaultChannel, 0.9),
+              }),
+              width: 360,
+            }),
+            ...(Array.isArray(sx) ? sx : [sx]),
+          ],
         },
       }}
     >
-      {renderHead}
-
-      <Divider sx={{ borderStyle: 'dashed' }} />
+      {renderHead()}
 
       <Scrollbar>
-        <Stack spacing={3} sx={{ p: 3 }}>
-          {renderMode}
+        <Box
+          sx={{
+            pb: 5,
+            gap: 6,
+            px: 2.5,
+            display: 'flex',
+            flexDirection: 'column',
+          }}
+        >
+          <Box sx={{ gap: 2, display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)' }}>
+            {visibility.mode && renderMode()}
+            {visibility.contrast && renderContrast()}
+            {visibility.direction && renderDirection()}
+            {visibility.compactLayout && renderCompactLayout()}
+          </Box>
 
-          {renderContrast}
-
-          {renderDirection}
-
-          {renderLayout}
-
-          {renderStretch}
-
-          {renderPresets}
-        </Stack>
+          {(visibility.navColor || visibility.navLayout) && renderNav()}
+          {visibility.primaryColor && renderPresets()}
+          {(visibility.fontFamily || visibility.fontSize) && renderFont()}
+        </Box>
       </Scrollbar>
-
-      <FullScreenOption />
     </Drawer>
   );
 }

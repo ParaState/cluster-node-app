@@ -1,0 +1,146 @@
+# Cursor Rules for ssETH.jup-app Project
+
+## Project Overview
+This is a Next.js 15 application built with React 19, TypeScript, and Material-UI (MUI). The project focuses on DeFi/staking functionality with blockchain integration using Wagmi and Viem.
+
+## Technology Stack
+- **Framework**: Next.js 15 (App Router)
+- **UI Library**: Material-UI (MUI) v7
+- **Language**: TypeScript
+- **State Management**: Jotai, React Hook Form
+- **Blockchain**: Wagmi v2, Viem
+- **Styling**: Emotion (CSS-in-JS)
+- **Charts**: ApexCharts
+- **Forms**: React Hook Form with Zod validation
+
+## File Ignore Rules
+
+### Always Ignore These Files/Directories
+- `node_modules/`
+- `.next/`
+- `out/`
+- `dist/`
+- `build/`
+- `.git/`
+- `*.log`
+- `*.lock` (package-lock.json, yarn.lock)
+- `.env*` files
+- `coverage/`
+- `*.test.js`
+- `*.spec.js`
+- `*.test.ts`
+- `*.spec.ts`
+
+### Ignore Generated/Config Files
+- `generated.ts` (Wagmi generated files)
+- `next-env.d.ts`
+- `eslint.config.mjs`
+- `next.config.ts`
+- `tsconfig.json`
+- `tailwind.config.js` (if exists)
+- `postcss.config.js` (if exists)
+
+### Ignore Build Artifacts
+- `deploy/` directory
+- `Dockerfile*` files
+- `.dockerignore`
+- `docker-compose*.yml`
+
+### Ignore Documentation
+- `README.md`
+- `CHANGELOG.md`
+- `*.md` files in root
+
+## Code Style Guidelines
+
+### TypeScript
+- Use strict TypeScript with proper type annotations
+- Prefer interfaces over types for object shapes
+- Use `satisfies` operator for type validation
+- Implement proper error handling with typed errors
+
+### React 19 Best Practices
+- Use React Server Components (RSC) where possible
+- Minimize 'use client' directives
+- Implement proper error boundaries
+- Use Suspense for async operations
+- Leverage new React 19 features like `useActionState`
+
+### Material-UI (MUI) Usage
+- Use MUI v7 components and hooks
+- Follow MUI design system principles
+- Use `sx` prop for component-specific styling
+- Implement proper theme customization
+- Use MUI's built-in responsive design utilities
+
+### Component Structure
+- Use functional components with hooks
+- Implement proper prop typing with interfaces
+- Use early returns for conditional rendering
+- Structure: imports, types, component, exports
+
+### State Management
+- Use Jotai for global state
+- Use React Hook Form for form state
+- Implement proper loading and error states
+- Use URL state management when appropriate
+
+## Project-Specific Rules
+
+### Blockchain Integration
+- Always handle wallet connection states properly
+- Implement proper error handling for blockchain operations
+- Use Wagmi hooks for blockchain interactions
+- Handle network switching gracefully
+
+### Form Handling
+- Use React Hook Form with Zod validation
+- Implement proper form error handling
+- Use MUI form components consistently
+- Handle form submission states properly
+
+### API Integration
+- Use proper error boundaries for API calls
+- Implement loading states for async operations
+- Handle API errors gracefully
+- Use proper TypeScript types for API responses
+
+### Performance
+- Implement proper code splitting
+- Use React.memo for expensive components
+- Optimize re-renders with proper dependency arrays
+- Implement proper lazy loading
+
+## File Organization
+- Keep components in `src/components/`
+- Keep pages in `src/app/`
+- Keep hooks in `src/hooks/`
+- Keep types in component files or dedicated type files
+- Keep utilities in `src/utils/`
+
+## Testing Considerations
+- Write testable components
+- Use proper mocking for external dependencies
+- Implement proper error boundaries
+- Test both success and error scenarios
+
+## Accessibility
+- Follow WCAG guidelines
+- Use proper semantic HTML
+- Implement proper ARIA labels
+- Ensure keyboard navigation works
+- Test with screen readers
+
+## Security
+- Never expose sensitive data in client-side code
+- Implement proper input validation
+- Use environment variables for sensitive config
+- Implement proper CORS policies
+- Validate all user inputs
+
+## Performance Monitoring
+- Monitor Core Web Vitals
+- Implement proper error tracking
+- Use performance monitoring tools
+- Optimize bundle size
+- Implement proper caching strategies

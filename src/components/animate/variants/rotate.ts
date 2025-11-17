@@ -1,36 +1,35 @@
-import { VariantsType } from '../types';
-import { varTranExit, varTranEnter } from './transition';
+import type { Variants, Transition } from 'framer-motion';
 
-export const varRotate = (props?: VariantsType) => {
-  const durationIn = props?.durationIn;
-  const durationOut = props?.durationOut;
-  const easeIn = props?.easeIn;
-  const easeOut = props?.easeOut;
+import { transitionExit, transitionEnter } from './transition';
 
-  return {
-    // IN
+// ----------------------------------------------------------------------
+
+type Direction = 'in' | 'out';
+
+type Options = {
+  deg?: number;
+  transitionIn?: Transition;
+  transitionOut?: Transition;
+};
+
+export const varRotate = (direction: Direction, options?: Options): Variants => {
+  const deg = options?.deg || 360;
+  const transitionIn = options?.transitionIn;
+  const transitionOut = options?.transitionOut;
+
+  const variants: Record<Direction, Variants> = {
+    /**** In ****/
     in: {
-      initial: { opacity: 0, rotate: -360 },
-      animate: {
-        opacity: 1,
-        rotate: 0,
-        transition: varTranEnter({ durationIn, easeIn }),
-      },
-      exit: {
-        opacity: 0,
-        rotate: -360,
-        transition: varTranExit({ durationOut, easeOut }),
-      },
+      initial: { opacity: 0, rotate: -deg },
+      animate: { opacity: 1, rotate: 0, transition: transitionEnter(transitionIn) },
+      exit: { opacity: 0, rotate: -deg, transition: transitionExit(transitionOut) },
     },
-
-    // OUT
+    /**** Out ****/
     out: {
       initial: { opacity: 1, rotate: 0 },
-      animate: {
-        opacity: 0,
-        rotate: -360,
-        transition: varTranExit({ durationOut, easeOut }),
-      },
+      animate: { opacity: 0, rotate: -deg, transition: transitionExit(transitionOut) },
     },
   };
+
+  return variants[direction];
 };
